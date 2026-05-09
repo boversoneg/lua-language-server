@@ -1329,6 +1329,12 @@ local function compileFunctionParam(func, source)
                         vm.setNode(source, an)
                     end
                 end
+                if argNode:isOptional() then
+                    local myNode = vm.getNode(source)
+                    if myNode then
+                        myNode:addOptional()
+                    end
+                end
                 -- NOTE: keep existing behavior for function as argument which only set type based on the 1st match
                 return true
             end
@@ -1360,6 +1366,12 @@ local function compileFunctionParam(func, source)
                 for an in argNode:eachObject() do
                     if an.type ~= 'doc.generic.name' then
                         vm.setNode(source, an)
+                    end
+                end
+                if argNode:isOptional() then
+                    local myNode = vm.getNode(source)
+                    if myNode then
+                        myNode:addOptional()
                     end
                 end
                 found = true

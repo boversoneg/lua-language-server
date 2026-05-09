@@ -118,6 +118,35 @@ local function compileSingleMetaDoc(uri, script, metaLang, status)
         jit = false
     end
 
+    local function renderMTADES(name, side)
+        local des = metaLang[name]
+        if not des then
+            des = ('Miss locale <%s>'):format(name)
+        end
+        compileBuf[#compileBuf+1] = '---\n'
+        if side == 'client' then
+            compileBuf[#compileBuf+1] = '--- 🟠 **[CLIENT-SIDE]**\n---\n'
+        elseif side == 'server' then
+            compileBuf[#compileBuf+1] = '--- 🔴 **[SERVER-SIDE]**\n---\n'
+        elseif side == 'shared' then
+            compileBuf[#compileBuf+1] = '--- 🔵 **[SHARED]**\n---\n'
+        end
+        for line in util.eachLine(des) do
+            if line:match('^%s*$') then
+                compileBuf[#compileBuf+1] = '---\n'
+            else
+                compileBuf[#compileBuf+1] = '--- '
+                compileBuf[#compileBuf+1] = convertLink(uri, line)
+                compileBuf[#compileBuf+1] = '\n'
+            end
+        end
+        local viewDocument = ('[%s](https://wiki.multitheftauto.com/wiki/%s)'):format(lang.script.HOVER_VIEW_DOCUMENTS, name)
+        compileBuf[#compileBuf+1] = '---\n--- '
+        compileBuf[#compileBuf+1] = viewDocument
+        compileBuf[#compileBuf+1] = '\n'
+        compileBuf[#compileBuf+1] = '---\n'
+    end
+
     local disable = false
     local env = setmetatable({
         VERSION = version,
@@ -144,6 +173,10 @@ local function compileSingleMetaDoc(uri, script, metaLang, status)
             end
             compileBuf[#compileBuf+1] = '---\n'
         end,
+        MTADES  = function (name) renderMTADES(name, nil) end,
+        MTADES_CLIENT = function (name) renderMTADES(name, 'client') end,
+        MTADES_SERVER = function (name) renderMTADES(name, 'server') end,
+        MTADES_SHARED = function (name) renderMTADES(name, 'shared') end,
         DESTAIL = function (name)
             local des = metaLang[name]
             if not des then

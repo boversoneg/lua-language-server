@@ -588,6 +588,30 @@ local function checkFieldOfRefs(refs, state, word, startPos, position, parent, o
         if not vm.isVisible(parent, src) then
             goto CONTINUE
         end
+
+        local filename = state.uri:match("([^/]+)%.lua$") or ""
+        local isClientFile = filename:sub(1, 2) == "c_"
+        local isServerFile = filename:sub(1, 2) == "s_"
+        if isClientFile or isServerFile then
+            local function isWrongSide(def)
+                if not def.bindDocs then return false end
+                for _, doc in ipairs(def.bindDocs) do
+                    if doc.type == 'doc.comment' and doc.comment and doc.comment.text then
+                        if isClientFile and doc.comment.text:find("%[SERVER%-SIDE%]") then
+                            return true
+                        elseif isServerFile and doc.comment.text:find("%[CLIENT%-SIDE%]") then
+                            return true
+                        end
+                    end
+                end
+                return false
+            end
+            local value = vm.getObjectFunctionValue(src) or src
+            if isWrongSide(src) or isWrongSide(value) then
+                goto CONTINUE
+            end
+        end
+
         local funcLabel
         if config.get(state.uri, 'Lua.completion.showParams') then
             --- TODO determine if getlocal should be a function here too

@@ -9,9 +9,9 @@ local config      = require 'config'
 local files       = require 'files'
 local guide       = require 'parser.guide'
 
-local function asFunction(source, oop)
+local function asFunction(source, oop, callingUri)
     local name  = buildName(source, oop)
-    local args  = buildArgs(source)
+    local args  = buildArgs(source, callingUri)
     local rtn   = buildReturn(source)
     local lines = {}
 
@@ -200,10 +200,10 @@ end
 
 ---@async
 ---@param level integer
-return function (source, oop, level)
+return function (source, oop, level, callingUri)
     if     source.type == 'function'
     or     source.type == 'doc.type.function' then
-        return asFunction(source, oop)
+        return asFunction(source, oop, callingUri)
     elseif source.type == 'local'
     or     source.type == 'self'
     or     source.type == 'getlocal'

@@ -34,7 +34,7 @@ local function getHover(source, level)
         defMark[def] = true
 
         if checkLable then
-            local label, maxLevel = getLabel(def, oop, level)
+            local label, maxLevel = getLabel(def, oop, level, guide.getUri(source))
             if maxLevel and totalMaxLevel < maxLevel then
                 totalMaxLevel = maxLevel
             end
@@ -54,7 +54,8 @@ local function getHover(source, level)
     end
 
     local oop
-    if vm.getInfer(source):view(guide.getUri(source)) == 'function' then
+    local typeView = vm.getInfer(source):view(guide.getUri(source))
+    if typeView == 'function' or typeView:sub(1, 4) == 'fun(' then
         local defs = vm.getDefs(source)
         -- make sure `function` is before `doc.type.function`
         local orders = {}

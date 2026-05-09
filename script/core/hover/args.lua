@@ -1,7 +1,7 @@
 local guide = require 'parser.guide'
 local vm    = require 'vm'
 
-local function asFunction(source)
+local function asFunction(source, callingUri)
     local args = {}
     local methodDef
     local parent = source.parent
@@ -34,6 +34,32 @@ local function asFunction(source)
                 end
             else
                 local name = arg.name or guide.getKeyName(arg)
+                
+                -- Check for MTA side tags --
+                if name and callingUri then
+                    local filename = callingUri:match("([^/]+)%.lua$") or ""
+                    local isClientFile = filename:sub(1, 2) == "c_"
+                    local isServerFile = filename:sub(1, 2) == "s_"
+                    
+                    if isClientFile or isServerFile then
+                        local skip = false
+                        if source.bindDocs then
+                            for _, doc in ipairs(source.bindDocs) do
+                                if doc.type == 'doc.param' and doc.param and doc.param[1] == name then
+                                    if doc.comment and doc.comment.text then
+                                        if isClientFile and doc.comment.text:find("%[SERVER%-SIDE%]") then
+                                            skip = true
+                                        elseif isServerFile and doc.comment.text:find("%[CLIENT%-SIDE%]") then
+                                            skip = true
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                        if skip then goto CONTINUE end
+                    end
+                end
+                
                 if name then
                     local argNode = vm.compileNode(arg)
                     local optional
@@ -57,7 +83,7 @@ local function asFunction(source)
     return args
 end
 
-local function asDocFunction(source)
+local function asDocFunction(source, callingUri)
     local args = {}
     if not source.args then
         return args
@@ -65,21 +91,48 @@ local function asDocFunction(source)
     for i = 1, #source.args do
         local arg = source.args[i]
         local name = arg.name[1]
+        
+        -- Check for MTA side tags --
+        if callingUri then
+            local filename = callingUri:match("([^/]+)%.lua$") or ""
+            local isClientFile = filename:sub(1, 2) == "c_"
+            local isServerFile = filename:sub(1, 2) == "s_"
+            
+            if isClientFile or isServerFile then
+                local skip = false
+                if source.bindDocs then
+                    for _, doc in ipairs(source.bindDocs) do
+                        if doc.type == 'doc.param' and doc.param and doc.param[1] == name then
+                            if doc.comment and doc.comment.text then
+                                if isClientFile and doc.comment.text:find("%[SERVER%-SIDE%]") then
+                                    skip = true
+                                elseif isServerFile and doc.comment.text:find("%[CLIENT%-SIDE%]") then
+                                    skip = true
+                                end
+                            end
+                        end
+                    end
+                end
+                if skip then goto CONTINUE end
+            end
+        end
+        
         args[i] = ('%s%s: %s'):format(
             name,
             arg.optional and '?' or '',
             arg.extends and vm.getInfer(arg.extends):view(guide.getUri(source), 'any') or 'any'
         )
+        ::CONTINUE::
     end
     return args
 end
 
-return function (source)
+return function (source, callingUri)
     if source.type == 'function' then
-        return asFunction(source)
+        return asFunction(source, callingUri)
     end
     if source.type == 'doc.type.function' then
-        return asDocFunction(source)
+        return asDocFunction(source, callingUri)
     end
     return {}
 end

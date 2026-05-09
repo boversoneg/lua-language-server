@@ -227,6 +227,14 @@ m.register {
     status   = 'Any',
 }
 
+m.register {
+    'mta-side-check'
+} {
+    group    = 'strict',    -- Or you can create a custom group like 'mtasa'
+    severity = 'Error',     -- Triggers as error (can also be 'Warning')
+    status   = 'Opened',    -- Only checks opened files for performance
+}
+
 ---@return table<string, DiagnosticSeverity>
 function m.getDefaultSeverity()
     local severity = {}
