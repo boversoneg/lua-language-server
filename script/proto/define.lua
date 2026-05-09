@@ -178,6 +178,7 @@ m.BuiltIn = {
     ['jit.profile']   = 'default',
     ['jit.util']      = 'default',
     ['math']          = 'default',
+    ['mtasa']         = 'default',
     ['os']            = 'default',
     ['package']       = 'default',
     ['string']        = 'default',
