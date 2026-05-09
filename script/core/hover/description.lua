@@ -282,7 +282,148 @@ local function buildEnumChunk(docType, name, uri)
     return table.concat(lines, '\n')
 end
 
+local function buildClassChunk(docType, name, uri)
+    if not docType then
+        return nil
+    end
+    
+    local extendsView
+    local fields = {}
+    local lines = {}
+    local classSource = nil
+    
+    -- If docType is already a doc.class, use it directly
+    if docType.type == 'doc.class' then
+        classSource = docType
+    else
+        -- For doc.type objects (like doc.type.name), check if they have a direct link to the class
+        if docType.type and docType.type:sub(1, 9) == 'doc.type.' then
+            -- Try to look up the type definition by name
+            if docType.name then
+                local typeName = docType.name[1] or docType[1]
+                if typeName then
+                    -- Try vm.getDefs on the name directly
+                    local defs = vm.getDefs(docType)
+                    if defs and #defs > 0 then
+                        for _, tp in ipairs(defs) do
+                            if tp.type == 'doc.class' then
+                                classSource = tp
+                                break
+                            end
+                        end
+                    end
+                end
+            end
+        else
+            -- For other types, try vm.getDefs
+            local defs = vm.getDefs(docType)
+            if defs and #defs > 0 then
+                for _, tp in ipairs(defs) do
+                    if tp.type == 'doc.class' then
+                        classSource = tp
+                        break
+                    end
+                end
+            end
+        end
+    end
+    
+    if not classSource then
+        return nil
+    end
+    
+    -- Extract extends info
+    if classSource.extends then
+        extendsView = vm.getInfer(classSource.extends):view(uri)
+    end
+    
+    -- Get comment
+    local comment = tryDocClassComment(classSource)
+    if comment then
+        for line in util.eachLine(comment) do
+            lines[#lines+1] = ('-- %s'):format(line)
+        end
+    end
+    
+    -- Get fields
+    for _, field in ipairs(vm.getFields(classSource)) do
+        if field.type == 'doc.field' then
+            fields[#fields+1] = field
+        end
+    end
+
+    if not classSource then
+        return nil
+    end
+
+    if extendsView then
+        lines[#lines+1] = ('%s: %s'):format(name, extendsView)
+    else
+        lines[#lines+1] = ('%s:'):format(name)
+    end
+    for _, field in ipairs(fields) do
+        local fieldName = field.field and field.field[1] or '?'
+        local typeView = field.extends and vm.getInfer(field.extends):view(uri) or 'any'
+        local isOptional = field.isOptional and field:isOptional() and '?' or ''
+        local fieldDes = ('   %s%s: %s'):format(fieldName, isOptional, typeView)
+
+        if field.comment then
+            local first = true
+            local len = #fieldDes
+            for comm in field.comment.text:gmatch '[^\r\n]+' do
+                if first then
+                    first = false
+                    fieldDes = ('%s -- %s'):format(fieldDes, comm)
+                else
+                    fieldDes = ('%s\n%s -- %s'):format(fieldDes, (' '):rep(len), comm)
+                end
+            end
+        end
+        lines[#lines+1] = fieldDes
+    end
+    return table.concat(lines, '\n')
+end
+
 local function getBindEnums(source, docGroup)
+    -- Handle doc.type.function (overloads) directly
+    if source.type == 'doc.type.function' then
+        docGroup = nil
+        if source.returns and #source.returns > 0 then
+            local uri = guide.getUri(source)
+            local mark = {}
+            local chunks = {}
+            for i, rtn in ipairs(source.returns) do
+                -- Try to get the actual type name first
+                local name = rtn.name and rtn.name[1]
+                if not name then
+                    -- If no explicit name, try to get the type name from inference
+                    local typeView = vm.getInfer(rtn):view(uri)
+                    if typeView and typeView ~= 'unknown' then
+                        name = typeView
+                    else
+                        name = ('return #%d'):format(i)
+                    end
+                end
+                if name == '...' then
+                    name = '...(return)'
+                end
+                if mark[name] then
+                    goto CONTINUE
+                end
+                mark[name] = true
+                local chunk = buildEnumChunk(rtn, name, uri) or buildClassChunk(rtn, name, uri)
+                if chunk then
+                    chunks[#chunks+1] = chunk
+                end
+                ::CONTINUE::
+            end
+            if #chunks > 0 then
+                return table.concat(chunks, '\n\n')
+            end
+        end
+        return nil
+    end
+
     if source.type ~= 'function' then
         return
     end
@@ -292,20 +433,20 @@ local function getBindEnums(source, docGroup)
     local chunks = {}
     local returnIndex = 0
     for _, doc in ipairs(docGroup) do
-        if     doc.type == 'doc.param' then
-            local name = doc.param[1]
-            if name == '...' then
-                name = '...(param)'
-            end
-            if mark[name] then
-                goto CONTINUE
-            end
-            mark[name] = true
-            chunks[#chunks+1] = buildEnumChunk(doc.extends, name, uri)
-        elseif doc.type == 'doc.return' then
+        if doc.type == 'doc.return' then
             for _, rtn in ipairs(doc.returns) do
                 returnIndex = returnIndex + 1
-                local name = rtn.name and rtn.name[1] or ('return #%d'):format(returnIndex)
+                -- Try to get the actual type name first
+                local name = rtn.name and rtn.name[1]
+                if not name then
+                    -- If no explicit name, try to get the type name from inference
+                    local typeView = vm.getInfer(rtn):view(uri)
+                    if typeView and typeView ~= 'unknown' then
+                        name = typeView
+                    else
+                        name = ('return #%d'):format(returnIndex)
+                    end
+                end
                 if name == '...' then
                     name = '...(return)'
                 end
@@ -313,7 +454,41 @@ local function getBindEnums(source, docGroup)
                     goto CONTINUE
                 end
                 mark[name] = true
-                chunks[#chunks+1] = buildEnumChunk(rtn, name, uri)
+                local chunk = buildEnumChunk(rtn, name, uri) or buildClassChunk(rtn, name, uri)
+                if chunk then
+                    chunks[#chunks+1] = chunk
+                end
+            end
+        elseif doc.type == 'doc.overload' then
+            -- Handle @overload annotations and their return types
+            if doc.overload and doc.overload.type == 'doc.type.function' then
+                if doc.overload.returns and #doc.overload.returns > 0 then
+                    for i, rtn in ipairs(doc.overload.returns) do
+                        returnIndex = returnIndex + 1
+                        -- Try to get the actual type name first
+                        local name = rtn.name and rtn.name[1]
+                        if not name then
+                            -- If no explicit name, try to get the type name from inference
+                            local typeView = vm.getInfer(rtn):view(uri)
+                            if typeView and typeView ~= 'unknown' then
+                                name = typeView
+                            else
+                                name = ('return #%d'):format(returnIndex)
+                            end
+                        end
+                        if name == '...' then
+                            name = '...(return)'
+                        end
+                        if mark[name] then
+                            goto CONTINUE
+                        end
+                        mark[name] = true
+                        local chunk = buildEnumChunk(rtn, name, uri) or buildClassChunk(rtn, name, uri)
+                        if chunk then
+                            chunks[#chunks+1] = chunk
+                        end
+                    end
+                end
             end
         end
         ::CONTINUE::
@@ -416,6 +591,17 @@ local function tryDocComment(source, raw)
         local enums = buildEnumChunk(source, source.enum[1], guide.getUri(source))
         md:add('lua', enums)
     end
+    if source.type == 'doc.class' then
+        local classChunk = buildClassChunk(source, source.class[1], guide.getUri(source))
+        md:add('lua', classChunk)
+    end
+    if source.type == 'doc.class.name' then
+        local parent = source.parent
+        if parent and parent.type == 'doc.class' then
+            local classChunk = buildClassChunk(parent, parent.class[1], guide.getUri(source))
+            md:add('lua', classChunk)
+        end
+    end
     local result = md:string()
     if result == '' then
         return nil
@@ -433,10 +619,62 @@ local function tryDocOverloadToComment(source, raw)
     or not doc.bindSource then
         return
     end
-    local md = tryDocComment(doc.bindSource, raw)
-    if md then
-        return md
+    
+    local md = markdown()
+    local bindSource = doc.bindSource
+    
+    -- Add function-level comments only if available
+    if bindSource and bindSource.bindDocs then
+        local docGroup = bindSource.bindDocs
+        for _, docItem in ipairs(docGroup) do
+            if docItem.type == 'doc.comment' then
+                local comment = normalizeComment(docItem.comment.text, guide.getUri(bindSource))
+                md:add('md', comment)
+            end
+        end
     end
+    
+    -- Build returns ONLY for this specific overload
+    local chunks = {}
+    if source.returns and #source.returns > 0 then
+        local uri = guide.getUri(source)
+        local mark = {}
+        for i, rtn in ipairs(source.returns) do
+            -- Try to get the actual type name first
+            local name = rtn.name and rtn.name[1]
+            if not name then
+                -- If no explicit name, try to get the type name from inference
+                local typeView = vm.getInfer(rtn):view(uri)
+                if typeView and typeView ~= 'unknown' then
+                    name = typeView
+                else
+                    name = ('return #%d'):format(i)
+                end
+            end
+            if name == '...' then
+                name = '...(return)'
+            end
+            if mark[name] then
+                goto CONTINUE
+            end
+            mark[name] = true
+            local chunk = buildEnumChunk(rtn, name, uri) or buildClassChunk(rtn, name, uri)
+            if chunk then
+                chunks[#chunks+1] = chunk
+            end
+            ::CONTINUE::
+        end
+    end
+    
+    if #chunks > 0 then
+        md:add('lua', table.concat(chunks, '\n\n'))
+    end
+    
+    local result = md:string()
+    if result == '' then
+        return nil
+    end
+    return result
 end
 
 local function tyrDocParamComment(source)
