@@ -883,3 +883,41 @@ utf8.offset                 =
 'Returns the position (in bytes) where the encoding of the `n`-th character of `s` (counting from position `i`) starts.'
 utf8.offset['55']             =
 'Returns the position of the n-th character of s (counting from byte position i) as two integers: The index (in bytes) where its encoding starts and the index (in bytes) where it ends.'
+
+getRadioChannel = [[
+The function is used to retrieve the ID of the current radio channel. 
+
+Returns the ID of the radio channel.
+
+- 0: Radio Off
+- 1: Playback FM
+- 2: K-Rose
+- 3: K-DST
+- 4: Bounce FM
+- 5: SF-UR
+- 6: Radio Los Santos
+- 7: Radio X
+- 8: CSR 103.9
+- 9: K-Jah West
+- 10: Master Sounds 98.3
+- 11: WCTR
+- 12: User Track Player
+]]
+
+getRadioChannelName = [[
+This function gets the given radio channel name. 
+
+Returns a string containing the station name if successful, false otherwise. 
+]]
+
+getSFXStatus = [[
+This function checks if a big sound container is available to use or not. 
+
+Returns true if the sound container is available, false otherwise. 
+]]
+
+getSoundBPM = [[
+This function gets the beats per minute of a specific sound element. 
+
+Returns the beats per minute of the given sound. 
+]]
