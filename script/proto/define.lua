@@ -179,6 +179,7 @@ m.BuiltIn = {
     ['jit.util']      = 'default',
     ['math']          = 'default',
     ['mtasa']         = 'default',
+    ['mtasa_client_audio'] = 'default',
     ['os']            = 'default',
     ['package']       = 'default',
     ['string']        = 'default',
