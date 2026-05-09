@@ -884,40 +884,161 @@ utf8.offset                 =
 utf8.offset['55']             =
 'Returns the position of the n-th character of s (counting from byte position i) as two integers: The index (in bytes) where its encoding starts and the index (in bytes) where it ends.'
 
-getRadioChannel = [[
-The function is used to retrieve the ID of the current radio channel. 
+getRadioChannel = 'The function is used to retrieve the ID of the current radio channel.'
 
-Returns the ID of the radio channel.
-
-- 0: Radio Off
-- 1: Playback FM
-- 2: K-Rose
-- 3: K-DST
-- 4: Bounce FM
-- 5: SF-UR
-- 6: Radio Los Santos
-- 7: Radio X
-- 8: CSR 103.9
-- 9: K-Jah West
-- 10: Master Sounds 98.3
-- 11: WCTR
-- 12: User Track Player
-]]
-
-getRadioChannelName = [[
-This function gets the given radio channel name. 
-
-Returns a string containing the station name if successful, false otherwise. 
-]]
+getRadioChannelName = 'This function gets the given radio channel name.'
 
 getSFXStatus = [[
-This function checks if a big sound container is available to use or not. 
+This function checks if a big sound container is available to use or not.
 
-Returns true if the sound container is available, false otherwise. 
+**Warning:** Many players use versions of GTA:SA (especially pirated versions) that have audio files full of zeros so that they can compress better in their AUDIO\SFX\ folder. (They lack any data)
+In case of these invalid audio files, this function returns false. 
 ]]
 
 getSoundBPM = [[
-This function gets the beats per minute of a specific sound element. 
+This function gets the beats per minute of a specific sound element.
 
-Returns the beats per minute of the given sound. 
+**Warning:** This function is expensive to call and will freeze the client about 1-3 seconds. Also, trying to get the BPM from a sound directly after its creation will make the sound start only after the client freeze. You can use a `setTimer` to call this function after song creation so it can play normally.
 ]]
+
+getSoundBufferLength = 'This function gets the buffer playback length of the specified sound. Works only with streams.'
+
+getSoundEffectParameters = 'This function gets the parameters of a sound effect.'
+
+getSoundEffects = 'Returns the states of all effects of a sound.'
+
+getSoundFFTData = 'This function gets the fast fourier transform data for an audio stream which is a table of floats representing the current audio frame. This allows things like visualisations. A fast fourier transform generates a table of all the frequencies of the current audio frame which starts at the bass end of the spectrum to mids to highs in that order. If the element is a player, this function will use the players voice.'
+
+getSoundLength = 'This function is used to return the playback length of the specified sound element. If the element is a player, this function will use the players voice.'
+
+getSoundLevelData = 'This function gets the left/right level from a sound element. If the element is a player, this function will use the players voice.'
+
+getSoundMaxDistance = 'Gets a custom sound max distance at which the sound stops.'
+
+getSoundMetaTags = [[
+Used to get the meta tags attached to a sound. These provide information about the sound, for instance the title or the artist. 
+
+**Note:** This function does not work on remote WAV files
+]]
+
+getSoundMinDistance = 'Gets a custom sound Minimum distance at which the sound stops getting louder.'
+
+getSoundPan = 'This function is used to get the pan level of the specified sound element.'
+
+getSoundPosition = 'This function is used to return the current seek position of the specified sound element. If the element is a player, this function will use the players voice.'
+
+getSoundProperties = 'This function gets the properties of a specific sound.'
+
+getSoundSpeed = 'This function is used to return the playback speed of the specified sound element.'
+
+getSoundVolume = 'This function is used to return the volume level of the specified sound element. If the element is a player, this function will use the players voice.'
+
+getSoundWaveData = [[
+This function gets the wave form data for an audio stream which is a table of floats representing the current audio frame as a wave. This allows things like visualisations.
+
+If the element is a player, this function will use the players voice. 
+]]
+
+isSoundLooped = 'This function is used to return the current loop state of the sound element.'
+
+isSoundPanningEnabled = [[
+This function checks whether panning is enabled in a sound element or not.
+
+**Tip:** Although this function works in no-3D sounds (those created by playSound), it only makes sense to use it with 3D sounds (created by playSound3D). Please refer to setSoundPanningEnabled for a explanation of what this property does. 
+]]
+
+isSoundPaused = [[
+This function is used to return the current pause state of the specified sound element.
+
+If the element is a player, this function will use the players voice. 
+]]
+
+playSFX3D = [[
+This function plays a sound in the GTA world from GTA's big sound containers. 
+
+**Warning:** Many players use versions of GTA:SA (especially pirated versions) that have audio files full of zeros so that they can compresses better in their AUDIO\SFX\ folder. (They lack any data)
+In case of these invalid audio files, this function returns false.
+It also returns false when trying to play a track deleted in the recent GTA: SA Steam patches (and if the client is using a Steam GTA: SA copy).
+
+**Note:** PlaySFX sounds are MTA driven sounds, so MTA volume affects the volume. 
+]]
+
+playSFX = [[
+This function plays a sound from GTA's big sound containers. 
+
+**Warning:** Many players use versions of GTA:SA (especially pirated versions) that have audio files full of zeros so that they can compresses better in their AUDIO\SFX\ folder. (They lack any data)
+In case of these invalid audio files, this function returns false.
+It also returns false when trying to play a track deleted in the recent GTA: SA Steam patches (and if the client is using a Steam GTA: SA copy).
+
+**Note:** PlaySFX sounds are MTA driven sounds, so MTA volume affects the volume. 
+]]
+
+playSound3D = [[
+Creates a sound element in the GTA world and plays it immediately after creation for the local player.
+`setElementPosition` can be used to move the sound element around after it has been created.
+Remember to use `setElementDimension` after creating the sound to play it outside of dimension 0.
+
+**Note:** The only supported audio formats are MP3, WAV, OGG, FLAC, RIFF, MOD, WEBM, XM, IT and S3M. 
+
+**Note:** For performance reasons, when using playSound3D for effects that will be played lots (i.e. weapon fire), it is recommend that you convert your audio file to a one channel (mono) WAV with sample rate of 22050 Hz or less. Also consider adding a limit on how often the effect can be played e.g. once every 50ms.
+]]
+
+playSound = [[
+Creates a sound element and plays it immediately after creation for the local player.
+
+**Note:** The only supported audio formats are MP3, WAV, OGG, FLAC, RIFF, MOD, WEBM, XM, IT, S3M and PLS (e.g. Webstream).
+
+**Note:** For performance reasons, when using playSound for effects that will be played lots (i.e. weapon fire), it is recommend that you convert your audio file to a one channel (mono) WAV with sample rate of 22050 Hz or less. Also consider adding a limit on how often the effect can be played e.g. once every 50ms.
+]]
+
+setRadioChannel = [[
+This function sets the heard radio channel, even while not in a vehicle. 
+
+**Note:** This function sometimes doesn't work when setting the radio channel to another different from the current one due to unknown reasons. If you experience this issue, simply add `setRadioChannel(0)` at the beginning of the script, outside any function. 
+]]
+
+setSoundEffectEnabled = 'Used to enable or disable specific sound effects. Use a player element to control a players voice with this function.'
+
+setSoundEffectParameter = [[
+This function sets the parameter of a sound effect. 
+
+**Note:** Using this function on a player voice sound element is not supported at this time. 
+]]
+
+setSoundLooped = [[
+This function is used to change the loop state of the sound element. 
+
+**Note:** If the sound element is destroyed by destroyElement the loop will not happen. 
+]]
+
+setSoundMaxDistance = 'Sets a custom sound max distance at which the sound stops.'
+
+setSoundMinDistance = 'Sets a custom sound Minimum distance at which the sound stops getting louder.'
+
+setSoundPan = 'This function is used to change the pan level of the specified sound element.'
+
+setSoundPanningEnabled = 'This function toggles the panning of a sound (hearing it closer to the left or right side of the speakers due to the camera position). By default a sound has its panning enabled.'
+
+setSoundPaused = [[
+This function is used to either pause or unpause the playback of the specified sound element.
+
+Use a player element to control a players voice with this function.
+]]
+
+setSoundPosition = [[
+This function is used to change the seek position of the specified sound element. Use a player element to control a players voice with this function.
+
+**Note:** To set position of a remote audio file, you must pause the sound within an `onClientSoundStream` event after creation, set the sound position and then unpause it again. The sound can also not be throttled (see playSound arguments)
+]]
+
+setSoundProperties = [[
+This function edits the properties of a specific sound. 
+
+**Note:** Streams are not supported. 
+]]
+
+setSoundSpeed = 'This function can be used to change the playback speed of the specified sound element.'
+
+setSoundVolume = 'This function is used to change the volume level of the specified sound element. Use a player element to control a players voice with this function.'
+
+stopSound = 'Stops the sound playback for specified sound element. The sound element is also destroyed.'
