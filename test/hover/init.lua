@@ -10,10 +10,18 @@ function TEST(script)
     return function (expect)
         local newScript, catched = catch(script, '?')
         files.setText(TESTURI, newScript)
-        local hover = core.byUri(TESTURI, catched['?'][1][1], 1)
+        local pos = catched['?'][1][1]
+        local hover = core.byUri(TESTURI, pos, 1)
+        if not hover then
+            local txt = files.getText(TESTURI) or ''
+            print(('--- HOVER FAILED ---\nTESTURI: %s\npos: %d\ntext_len: %d\nsnippet: [%s]'):format(TESTURI, pos, #txt, txt:sub(math.max(1, pos-20), math.min(#txt, pos+20)):gsub('\n','\\n')))
+        end
         assert(hover)
         expect = expect:gsub('^[\r\n]*(.-)[\r\n]*$', '%1'):gsub('\r\n', '\n')
         local label = hover:string():gsub('\r\n', '\n'):match('```lua[\r\n]*(.-)[\r\n]*```')
+        if expect ~= label then
+            print(('--- HOVER MISMATCH ---\nexpect: [%s]\nlabel:  [%s]'):format(expect, label))
+        end
         assert(expect == label)
         files.remove(TESTURI)
     end
