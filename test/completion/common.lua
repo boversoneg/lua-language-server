@@ -2406,6 +2406,12 @@ print(t.aa<??>)
         description = [[
 ```lua
 (field) cc.aaa: number
+```
+
+---
+
+```lua
+number:
 ```]]
     },
 }
@@ -4314,6 +4320,12 @@ bar.<??>
         description = [[
 ```lua
 (field) Foo['with quotes']: integer
+```
+
+---
+
+```lua
+integer: unknown
 ```]]
     },
     {
@@ -4322,6 +4334,12 @@ bar.<??>
         description = [[
 ```lua
 (field) Foo.without_quotes: integer
+```
+
+---
+
+```lua
+integer: unknown
 ```]]
     },
 }
