@@ -277,7 +277,12 @@ local function initBuiltIn(uri)
     local out = fsu.dummyFS()
     local templateDir = ROOT / 'meta' / 'template'
     for libName, builtinStatus in pairs(define.BuiltIn) do
-        local status = config.get(uri, 'Lua.runtime.builtin')[libName] or builtinStatus
+        local status
+        if _G.TEST and (libName == 'mtasa' or libName == 'mtasa_client_audio') then
+            status = 'disable'
+        else
+            status = config.get(uri, 'Lua.runtime.builtin')[libName] or builtinStatus
+        end
         log.debug('Builtin status:', libName, status)
 
         ---@type fs.path

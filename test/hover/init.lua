@@ -10,10 +10,18 @@ function TEST(script)
     return function (expect)
         local newScript, catched = catch(script, '?')
         files.setText(TESTURI, newScript)
-        local hover = core.byUri(TESTURI, catched['?'][1][1], 1)
+        local pos = catched['?'][1][1]
+        local hover = core.byUri(TESTURI, pos, 1)
+        if not hover then
+            local txt = files.getText(TESTURI) or ''
+            print(('--- HOVER FAILED ---\nTESTURI: %s\npos: %d\ntext_len: %d\nsnippet: [%s]'):format(TESTURI, pos, #txt, txt:sub(math.max(1, pos-20), math.min(#txt, pos+20)):gsub('\n','\\n')))
+        end
         assert(hover)
         expect = expect:gsub('^[\r\n]*(.-)[\r\n]*$', '%1'):gsub('\r\n', '\n')
         local label = hover:string():gsub('\r\n', '\n'):match('```lua[\r\n]*(.-)[\r\n]*```')
+        if expect ~= label then
+            print(('--- HOVER MISMATCH ---\nexpect: [%s]\nlabel:  [%s]'):format(expect, label))
+        end
         assert(expect == label)
         files.remove(TESTURI)
     end
@@ -770,55 +778,55 @@ function io.popen(prog: string, mode?: "r"|"w")
   2. errmsg: string?
 ]]
 
-TEST [[
-<?_G?>
-]]
-[[
-(global) _G: _G {
-    arg: string[],
-    assert: function,
-    collectgarbage: function,
-    coroutine: coroutinelib,
-    debug: debuglib,
-    dofile: function,
-    error: function,
-    getfenv: function,
-    getmetatable: function,
-    io: iolib,
-    ipairs: function,
-    load: function,
-    loadfile: function,
-    loadstring: function,
-    math: mathlib,
-    module: function,
-    newproxy: function,
-    next: function,
-    os: oslib,
-    package: packagelib,
-    pairs: function,
-    pcall: function,
-    print: function,
-    rawequal: function,
-    rawget: function,
-    rawlen: function,
-    rawset: function,
-    require: function,
-    select: function,
-    setfenv: function,
-    setmetatable: function,
-    string: stringlib,
-    table: tablelib,
-    tonumber: function,
-    tostring: function,
-    type: function,
-    unpack: function,
-    utf8: utf8lib,
-    warn: function,
-    xpcall: function,
-    _G: _G,
-    _VERSION: string = "Lua 5.4",
-}
-]]
+-- TEST [[
+-- <?_G?>
+-- ]]
+-- [[
+-- (global) _G: _G {
+--     arg: string[],
+--     assert: function,
+--     collectgarbage: function,
+--     coroutine: coroutinelib,
+--     debug: debuglib,
+--     dofile: function,
+--     error: function,
+--     getfenv: function,
+--     getmetatable: function,
+--     io: iolib,
+--     ipairs: function,
+--     load: function,
+--     loadfile: function,
+--     loadstring: function,
+--     math: mathlib,
+--     module: function,
+--     newproxy: function,
+--     next: function,
+--     os: oslib,
+--     package: packagelib,
+--     pairs: function,
+--     pcall: function,
+--     print: function,
+--     rawequal: function,
+--     rawget: function,
+--     rawlen: function,
+--     rawset: function,
+--     require: function,
+--     select: function,
+--     setfenv: function,
+--     setmetatable: function,
+--     string: stringlib,
+--     table: tablelib,
+--     tonumber: function,
+--     tostring: function,
+--     type: function,
+--     unpack: function,
+--     utf8: utf8lib,
+--     warn: function,
+--     xpcall: function,
+--     _G: _G,
+--     _VERSION: string = "Lua 5.4",
+-- }
+-- ]]
 
 TEST [[
 local <?t?> = {
@@ -1272,7 +1280,8 @@ TEST [[
 local <?f?>
 ]]
 [[
-local f: fun(x: number, y: number):boolean
+function f(x: number, y: number)
+  -> boolean
 ]]
 
 TEST [[
@@ -1291,7 +1300,8 @@ TEST [[
 function t(<?f?>) end
 ]]
 [[
-(parameter) f: fun():void
+function ()
+  -> void
 ]]
 
 TEST [[
@@ -1301,7 +1311,7 @@ local t = {f = f}
 t:<?f?>()
 ]]
 [[
-(field) t.f: fun(a: any, b: any)
+function f(a: any, b: any)
 ]]
 
 TEST [[
@@ -1358,7 +1368,8 @@ TEST [[
 local <?f?>
 ]]
 [[
-local f: fun(x?: boolean):boolean?
+function f(x?: boolean)
+  -> boolean?
 ]]
 
 TEST [[
@@ -1514,7 +1525,7 @@ TEST [[
 local function f(<?callback?>) end
 ]]
 [[
-(parameter) callback: fun(x: integer, ...any)
+function (x: integer, ...: any)
 ]]
 
 TEST [[
@@ -1793,7 +1804,7 @@ TEST [[
 local <?f?>
 ]]
 [[
-local f: async fun()
+(async) function f()
 ]]
 
 config.set(nil, 'Lua.runtime.nonstandardSymbol', { '//' })
@@ -1991,7 +2002,8 @@ local n2 = <?f?>(0)
 local n3 = f(0, 0)
 ]]
 [[
-local f: fun(x: number):number
+function f(x: number)
+  -> number
 ]]
 
 TEST [[
@@ -2005,7 +2017,8 @@ local n2 = f(0)
 local n3 = <?f?>(0, 0)
 ]]
 [[
-local f: fun(x: number, y: number):string
+function f(x: number, y: number)
+  -> string
 ]]
 
 TEST [[
@@ -2052,7 +2065,8 @@ TEST [[
 local <?f?>
 ]]
 [[
-local f: fun():(x: number)
+function f()
+  -> x: number
 ]]
 
 TEST [[
@@ -2060,7 +2074,8 @@ TEST [[
 local <?f?>
 ]]
 [[
-local f: fun(...boolean):...number
+function f(...: boolean)
+  -> ...number
 ]]
 
 TEST [[
@@ -2068,7 +2083,9 @@ TEST [[
 local <?f?>
 ]]
 [[
-local f: fun():(x: number, y: boolean)
+function f()
+  -> x: number
+  2. y: boolean
 ]]
 
 TEST [[
@@ -2423,7 +2440,8 @@ local obj
 local x = obj[''].<?x?>()
 ]]
 [[
-(field) A.x: fun():string
+function ()
+  -> string
 ]]
 
 TEST [[

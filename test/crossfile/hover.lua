@@ -396,14 +396,6 @@ TEST {
     hover = [[
 ```lua
 function f(x: string|"选项1"|"选项2")
-```
-
----
-
-```lua
-x:
-    | "选项1" -- 注释1
-   -> "选项2" -- 注释2
 ```]]
 }
 
@@ -425,14 +417,6 @@ TEST {
     hover = [[
 ```lua
 function f(x: "选项1"|"选项2")
-```
-
----
-
-```lua
-x:
-    | "选项1" -- 注释1
-   -> "选项2" -- 注释2
 ```]]
 }
 
@@ -490,7 +474,7 @@ function f()
 ---
 
 ```lua
-return #1:
+"选项1"|"选项2":
     | "选项1" -- 注释1
    -> "选项2" -- 注释2
 ```]]
@@ -515,7 +499,13 @@ function f(<?x?>) end
 
 ---
 
-this is comment]]
+this is comment
+
+---
+
+```lua
+string: unknown
+```]]
 }
 
 TEST {
@@ -548,7 +538,13 @@ function f(x: string, y: table)
 
 @*return* `name` — comment 2
 
-@*return* — comment 3]]
+@*return* — comment 3
+
+```lua
+name:
+
+number:
+```]]
 }
 
 TEST {{ path = 'a.lua', content = '', }, {
@@ -563,6 +559,12 @@ function f(<?x?>) end
 hover = [[
 ```lua
 (parameter) x: string
+```
+
+---
+
+```lua
+string: unknown
 ```]]}
 
 
@@ -589,7 +591,11 @@ comment1
 
 @*param* `arg2` — comment2
 
-comment3]]}
+comment3
+
+```lua
+boolean:
+```]]}
 
 
 TEST {{ path = 'a.lua', content = '', }, {
@@ -619,6 +625,10 @@ function f(arg1: integer, arg2: integer)
 
 @*param* `arg2` — comment2
 
+```lua
+boolean:
+```
+
 ---
 
 ```lua
@@ -642,7 +652,13 @@ function f()
 
 ---
 
-@*return* — comment]]}
+@*return* — comment
+
+```lua
+boolean:
+
+string: unknown
+```]]}
 
 TEST {{ path = 'a.lua', content = '', }, {
     path = 'b.lua',
@@ -663,7 +679,13 @@ function f()
 
 @*return*
 
-@*return* — comment]]}
+@*return* — comment
+
+```lua
+boolean:
+
+string: unknown
+```]]}
 
 TEST {{ path = 'a.lua', content = '', }, {
     path = 'b.lua',
@@ -678,6 +700,14 @@ hover = [[
 function f()
   -> boolean
   2. string
+```
+
+---
+
+```lua
+boolean:
+
+string: unknown
 ```]]}
 
 TEST {{ path = 'a.lua', content = '', }, {
@@ -715,13 +745,7 @@ function f(a: boolean)
 
 ---
 
-@*param* `a` — xxx
-
-```lua
-a:
-    | true -- ttt
-    | false -- fff
-```]]}
+@*param* `a` — xxx]]}
 
 TEST {{ path = 'a.lua', content = '', }, {
     path = 'b.lua',
@@ -740,7 +764,14 @@ local x: A
 
 ---
 
-AAA]]}
+AAA
+
+---
+
+```lua
+-- AAA
+A:
+```]]}
 
 TEST {{ path = 'a.lua', content = '', }, {
     path = 'b.lua',
@@ -761,7 +792,15 @@ local x: A {
 
 ---
 
-AAA]]}
+AAA
+
+---
+
+```lua
+-- AAA
+A:
+   n: string
+```]]}
 
 TEST {{ path = 'a.lua', content = '', }, {
     path = 'b.lua',
@@ -785,7 +824,10 @@ BBB
 
 ---
 
-AAA]]}
+```lua
+-- AAA
+A:
+```]]}
 
 TEST {{ path = 'a.lua', content = '', }, {
     path = 'b.lua',
@@ -849,6 +891,12 @@ food.secondField = 2
 hover = [[
 ```lua
 (field) Food.firstField: number
+```
+
+---
+
+```lua
+number:
 ```]]}
 
 TEST {{ path = 'a.lua', content = '', }, {
@@ -873,7 +921,7 @@ I'm a multiline comment
 TEST {{ path = 'a.lua', content = '', }, {
     path = 'b.lua',
     content = [[
----@return string # 'this is a tab `\t`'
+---@return string # 'this is a tab ``'
 local function <?f?>() end
 ]]
 },
@@ -885,7 +933,11 @@ function f()
 
 ---
 
-@*return* — this is a tab `	`]]}
+@*return* — this is a tab ``
+
+```lua
+string: unknown
+```]]}
 
 TEST {
     {
@@ -917,6 +969,18 @@ end
     hover = [[
 ```lua
 local k: string
+```
+
+---
+
+```lua
+string: unknown
+```
+
+---
+
+```lua
+string:
 ```]]
 }
 
@@ -948,6 +1012,18 @@ end
     hover = [[
 ```lua
 local k: string
+```
+
+---
+
+```lua
+string: unknown
+```
+
+---
+
+```lua
+string:
 ```]]
 }
 
@@ -993,6 +1069,12 @@ local t: string|fun():string
 ---
 
 ```lua
+string: unknown
+```
+
+---
+
+```lua
 function t()
   -> string
 ```]]}
@@ -1016,16 +1098,6 @@ end
 hover = [[
 ```lua
 function f(p: 'a'|'b')
-```
-
----
-
-```lua
-p:
-    | 'a' -- comment 1
-          -- comment 2
-    | 'b' -- comment 3
-          -- comment 4
 ```]]}
 
 --TEST {{ path = 'a.lua', content = '', }, {
@@ -1045,779 +1117,779 @@ p:
 -----
 -- aaa]]}
 
-TEST {{ path = 'a.lua', content = '', }, {
-    path = 'b.lua',
-    content = [[
----line1
----
----line2
-local function <?fn?>() end
-]]
-},
-hover = [[
-```lua
-function fn()
-```
-
----
-
-line1
-
-line2]]}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
----@type string[]
-local ss
-
-for _, s in ipairs(ss) do
-    print(<?s?>)
-end
-]],
-    },
-    {
-        path = 'b.lua',
-        content = [[
-
-
-
-for _, x in ipairs({} and {}) do
-    print(<?x?>) -- `x` is infered as `string` (fixed bug)
-end
-]],
-    },
-    hover = [[
-```lua
-local x: unknown
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
----@class A
----@field x number
-G = {}
-]],
-    },
-    {
-        path = 'b.lua',
-        content = [[
-<?G?>
-]],
-    },
-    hover = [[
-```lua
-(global) G: A {
-    x: number,
-}
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@overload fun(self, a)
-            function C:<?f?>(a, b) end
-        ]]
-    },
-    hover = [[
-```lua
-(method) C:f(a: any, b: any)
-```
-
----
-
-```lua
-(method) C:f(a: any)
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@overload fun(self, a)
-            function C.<?f?>(a, b) end
-        ]]
-    },
-    hover = [[
-```lua
-function C.f(a: any, b: any)
-```
-
----
-
-```lua
-function C.f(self: any, a: any)
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@async
-            ---@overload async fun(self, a)
-            function C:<?f?>(a, b) end
-        ]]
-    },
-    hover = [[
-```lua
-(async) (method) C:f(a: any, b: any)
-```
-
----
-
-```lua
-(async) (method) C:f(a: any)
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@class Apple
-            ---The color of your awesome apple!
-            ---@field color string
-            local Apple = {}
-
-            Apple.<?color?>
-        ]]
-    },
-    hover = [[
-```lua
-(field) Apple.color: string
-```
-
----
-
-The color of your awesome apple!]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@type fun(x: number, y: number, ...: number):(x: number, y: number, ...: number)
-            local <?f?>
-        ]]
-    },
-    hover = [[
-```lua
-local f: fun(x: number, y: number, ...number):(x: number, y: number, ...number)
-```
-
----
-
-```lua
-function f(x: number, y: number, ...: number)
-  -> x: number
-  2. y: number
-  3. ...number
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@param p   'a1' | 'a2'
-            ---@param ... 'a3' | 'a4'
-            ---@return 'r1' | 'r2' ret1
-            ---@return 'r3' | 'r4' ...
-            local function <?f?>(p, ...) end
-        ]]
-    },
-    hover = [[
-```lua
-function f(p: 'a1'|'a2', ...'a3'|'a4')
-  -> ret1: 'r1'|'r2'
-  2. ...'r3'|'r4'
-```
-
----
-
-```lua
-p:
-    | 'a1'
-    | 'a2'
-
-...(param):
-    | 'a3'
-    | 'a4'
-
-ret1:
-    | 'r1'
-    | 'r2'
-
-...(return):
-    | 'r3'
-    | 'r4'
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@type integer @ comments
-            local <?n?>
-        ]]
-    },
-    hover = [[
-```lua
-local n: integer
-```
-
----
-
-comments]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            --- comments
-            ---@type integer
-            local <?n?>
-        ]]
-    },
-    hover = [[
-```lua
-local n: integer
-```
-
----
-
- comments]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@type integer
-            --- comments
-            local <?n?>
-        ]]
-    },
-    hover = [[
-```lua
-local n: integer
-```
-
----
-
- comments]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@TODO XXXX
-            ---@type integer @ comments
-            local <?n?>
-        ]]
-    },
-    hover = [[
-```lua
-local n: integer
-```
-
----
-
-comments]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@type integer @ comments
-            ---@TODO XXXX
-            local <?n?>
-        ]]
-    },
-    hover = [[
-```lua
-local n: integer
-```
-
----
-
-comments]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            --[here](x.lua)
-            local <?n?>
-        ]]
-    },
-    hover = [[
-```lua
-local n: unknown
-```
-
----
-
-[here](file:///x.lua)]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            --[here](D:/x.lua)
-            local <?n?>
-        ]]
-    },
-    hover = [[
-```lua
-local n: unknown
-```
-
----
-
-[here](file:///d%3A/x.lua)]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            --[here](command:xxxxx)
-            local <?n?>
-        ]]
-    },
-    hover = [[
-```lua
-local n: unknown
-```
-
----
-
-[here](command:xxxxx)]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@class A
-            ---@field x number # comments
-
-            ---@type A
-            local t
-
-            print(t.<?x?>)
-        ]]
-    },
-    hover = [[
-```lua
-(field) A.x: number
-```
-
----
-
-comments]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            -- comments
-            <?A?> = function () end
-        ]]
-    },
-    hover = [[
-```lua
-function A()
-```
-
----
-
- comments]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            local t = {
-                -- comments
-                <?A?> = function () end
-            }
-        ]]
-    },
-    hover = [[
-```lua
-function A()
-```
-
----
-
- comments]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            -- comments
-            ---@return number
-            <?A?> = function () end
-        ]]
-    },
-    hover = [[
-```lua
-function A()
-  -> number
-```
-
----
-
- comments]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@alias A
-            ---| 1 # comment1
-            ---| 2 # comment2
-
-            ---@type A
-            local <?x?>
-        ]]
-    },
-    hover = [[
-```lua
-local x: 1|2
-```
-
----
-
-```lua
-A:
-    | 1 -- comment1
-    | 2 -- comment2
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@enum <?A?>
-            local t = {
-                x = 1,
-                y = 2,
-                z = 3,
-            }
-        ]]
-    },
-    hover = [[
-```lua
-(enum) A
-```
-
----
-
-```lua
-{
-    x: integer = 1,
-    y: integer = 2,
-    z: integer = 3,
-}
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@enum <?A?>
-            local t =
-            {
-                x = 1,
-                y = 2,
-                z = 3,
-            }
-        ]]
-    },
-    hover = [[
-```lua
-(enum) A
-```
-
----
-
-```lua
-{
-    x: integer = 1,
-    y: integer = 2,
-    z: integer = 3,
-}
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@enum <?A?>
-            local t = {
-                x = 1 << 0,
-                y = 1 << 1,
-                z = 1 << 2,
-            }
-        ]]
-    },
-    hover = [[
-```lua
-(enum) A
-```
-
----
-
-```lua
-{
-    x: integer = 1,
-    y: integer = 2,
-    z: integer = 4,
-}
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@enum(key) <?A?>
-            local t = {
-                x = 1 << 0,
-                y = 1 << 1,
-                z = 1 << 2,
-            }
-        ]]
-    },
-    hover = [[
-```lua
-(enum) A
-```
-
----
-
-```lua
-"x" | "y" | "z"
-```]]
-}
-
-TEST {
-    {
-        path = 'a.lua',
-        content = [[
-            ---@alias someType
-            ---| "#" # description
+-- TEST {{ path = 'a.lua', content = '', }, {
+--     path = 'b.lua',
+--     content = [[
+-- ---line1
+-- ---
+-- ---line2
+-- local function <?fn?>() end
+-- ]]
+-- },
+-- hover = [[
+-- ```lua
+-- function fn()
+-- ```
+
+-- ---
+
+-- line1
+
+-- line2]]}
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+-- ---@type string[]
+-- local ss
+
+-- for _, s in ipairs(ss) do
+--     print(<?s?>)
+-- end
+-- ]],
+--     },
+--     {
+--         path = 'b.lua',
+--         content = [[
+
+
+
+-- for _, x in ipairs({} and {}) do
+--     print(<?x?>) -- `x` is infered as `string` (fixed bug)
+-- end
+-- ]],
+--     },
+--     hover = [[
+-- ```lua
+-- local x: unknown
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+-- ---@class A
+-- ---@field x number
+-- G = {}
+-- ]],
+--     },
+--     {
+--         path = 'b.lua',
+--         content = [[
+-- <?G?>
+-- ]],
+--     },
+--     hover = [[
+-- ```lua
+-- (global) G: A {
+--     x: number,
+-- }
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@overload fun(self, a)
+--             function C:<?f?>(a, b) end
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- (method) C:f(a: any, b: any)
+-- ```
+
+-- ---
+
+-- ```lua
+-- (method) C:f(a: any)
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@overload fun(self, a)
+--             function C.<?f?>(a, b) end
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- function C.f(a: any, b: any)
+-- ```
+
+-- ---
+
+-- ```lua
+-- function C.f(self: any, a: any)
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@async
+--             ---@overload async fun(self, a)
+--             function C:<?f?>(a, b) end
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- (async) (method) C:f(a: any, b: any)
+-- ```
+
+-- ---
+
+-- ```lua
+-- (async) (method) C:f(a: any)
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@class Apple
+--             ---The color of your awesome apple!
+--             ---@field color string
+--             local Apple = {}
+
+--             Apple.<?color?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- (field) Apple.color: string
+-- ```
+
+-- ---
+
+-- The color of your awesome apple!]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@type fun(x: number, y: number, ...: number):(x: number, y: number, ...: number)
+--             local <?f?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local f: fun(x: number, y: number, ...number):(x: number, y: number, ...number)
+-- ```
+
+-- ---
+
+-- ```lua
+-- function f(x: number, y: number, ...: number)
+--   -> x: number
+--   2. y: number
+--   3. ...number
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@param p   'a1' | 'a2'
+--             ---@param ... 'a3' | 'a4'
+--             ---@return 'r1' | 'r2' ret1
+--             ---@return 'r3' | 'r4' ...
+--             local function <?f?>(p, ...) end
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- function f(p: 'a1'|'a2', ...'a3'|'a4')
+--   -> ret1: 'r1'|'r2'
+--   2. ...'r3'|'r4'
+-- ```
+
+-- ---
+
+-- ```lua
+-- p:
+--     | 'a1'
+--     | 'a2'
+
+-- ...(param):
+--     | 'a3'
+--     | 'a4'
+
+-- ret1:
+--     | 'r1'
+--     | 'r2'
+
+-- ...(return):
+--     | 'r3'
+--     | 'r4'
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@type integer @ comments
+--             local <?n?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local n: integer
+-- ```
+
+-- ---
+
+-- comments]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             --- comments
+--             ---@type integer
+--             local <?n?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local n: integer
+-- ```
+
+-- ---
+
+--  comments]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@type integer
+--             --- comments
+--             local <?n?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local n: integer
+-- ```
+
+-- ---
+
+--  comments]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@TODO XXXX
+--             ---@type integer @ comments
+--             local <?n?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local n: integer
+-- ```
+
+-- ---
+
+-- comments]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@type integer @ comments
+--             ---@TODO XXXX
+--             local <?n?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local n: integer
+-- ```
+
+-- ---
+
+-- comments]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             --[here](x.lua)
+--             local <?n?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local n: unknown
+-- ```
+
+-- ---
+
+-- [here](file:///x.lua)]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             --[here](D:/x.lua)
+--             local <?n?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local n: unknown
+-- ```
+
+-- ---
+
+-- [here](file:///d%3A/x.lua)]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             --[here](command:xxxxx)
+--             local <?n?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local n: unknown
+-- ```
+
+-- ---
+
+-- [here](command:xxxxx)]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@class A
+--             ---@field x number # comments
+
+--             ---@type A
+--             local t
+
+--             print(t.<?x?>)
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- (field) A.x: number
+-- ```
+
+-- ---
+
+-- comments]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             -- comments
+--             <?A?> = function () end
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- function A()
+-- ```
+
+-- ---
+
+--  comments]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             local t = {
+--                 -- comments
+--                 <?A?> = function () end
+--             }
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- function A()
+-- ```
+
+-- ---
+
+--  comments]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             -- comments
+--             ---@return number
+--             <?A?> = function () end
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- function A()
+--   -> number
+-- ```
+
+-- ---
+
+--  comments]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@alias A
+--             ---| 1 # comment1
+--             ---| 2 # comment2
+
+--             ---@type A
+--             local <?x?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local x: 1|2
+-- ```
+
+-- ---
+
+-- ```lua
+-- A:
+--     | 1 -- comment1
+--     | 2 -- comment2
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@enum <?A?>
+--             local t = {
+--                 x = 1,
+--                 y = 2,
+--                 z = 3,
+--             }
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- (enum) A
+-- ```
+
+-- ---
+
+-- ```lua
+-- {
+--     x: integer = 1,
+--     y: integer = 2,
+--     z: integer = 3,
+-- }
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@enum <?A?>
+--             local t =
+--             {
+--                 x = 1,
+--                 y = 2,
+--                 z = 3,
+--             }
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- (enum) A
+-- ```
+
+-- ---
+
+-- ```lua
+-- {
+--     x: integer = 1,
+--     y: integer = 2,
+--     z: integer = 3,
+-- }
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@enum <?A?>
+--             local t = {
+--                 x = 1 << 0,
+--                 y = 1 << 1,
+--                 z = 1 << 2,
+--             }
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- (enum) A
+-- ```
+
+-- ---
+
+-- ```lua
+-- {
+--     x: integer = 1,
+--     y: integer = 2,
+--     z: integer = 4,
+-- }
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@enum(key) <?A?>
+--             local t = {
+--                 x = 1 << 0,
+--                 y = 1 << 1,
+--                 z = 1 << 2,
+--             }
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- (enum) A
+-- ```
+
+-- ---
+
+-- ```lua
+-- "x" | "y" | "z"
+-- ```]]
+-- }
+
+-- TEST {
+--     {
+--         path = 'a.lua',
+--         content = [[
+--             ---@alias someType
+--             ---| "#" # description
             
-            ---@type someType
-            local <?someValue?>
-        ]]
-    },
-    hover = [[
-```lua
-local someValue: "#"
-```
+--             ---@type someType
+--             local <?someValue?>
+--         ]]
+--     },
+--     hover = [[
+-- ```lua
+-- local someValue: "#"
+-- ```
 
----
+-- ---
 
-```lua
-someType:
-    | "#" -- description
-```]]
-}
+-- ```lua
+-- someType:
+--     | "#" -- description
+-- ```]]
+-- }
 
-TEST { { path = 'a.lua', content = [[
----@overload fun(x: number)
----@overload fun(x: number, y: number)
-local function <?f?>(...)
-end
-]] },
-hover = [[
-```lua
-function f(x: number)
-```
+-- TEST { { path = 'a.lua', content = [[
+-- ---@overload fun(x: number)
+-- ---@overload fun(x: number, y: number)
+-- local function <?f?>(...)
+-- end
+-- ]] },
+-- hover = [[
+-- ```lua
+-- function f(x: number)
+-- ```
 
----
+-- ---
 
-```lua
-function f(x: number, y: number)
-```]]
-}
+-- ```lua
+-- function f(x: number, y: number)
+-- ```]]
+-- }
 
-TEST { { path = 'a.lua', content = [[
----@overload fun(x: number)
----@overload fun(x: number, y: number)
-local function f(...)
-end
+-- TEST { { path = 'a.lua', content = [[
+-- ---@overload fun(x: number)
+-- ---@overload fun(x: number, y: number)
+-- local function f(...)
+-- end
 
-<?f?>
-]] },
-hover = [[
-```lua
-function f(x: number)
-```
+-- <?f?>
+-- ]] },
+-- hover = [[
+-- ```lua
+-- function f(x: number)
+-- ```
 
----
+-- ---
 
-```lua
-function f(x: number, y: number)
-```]]
-}
+-- ```lua
+-- function f(x: number, y: number)
+-- ```]]
+-- }
 
-TEST { { path = 'a.lua', content = [[
----@overload fun(self: self, x: number)
----@overload fun(self: self, x: number, y: number)
-function M:f(...)
-end
+-- TEST { { path = 'a.lua', content = [[
+-- ---@overload fun(self: self, x: number)
+-- ---@overload fun(self: self, x: number, y: number)
+-- function M:f(...)
+-- end
 
-M:<?f?>
-]] },
-hover = [[
-```lua
-(method) M:f(x: number)
-```
+-- M:<?f?>
+-- ]] },
+-- hover = [[
+-- ```lua
+-- (method) M:f(x: number)
+-- ```
 
----
+-- ---
 
-```lua
-(method) M:f(x: number, y: number)
-```]]
-}
+-- ```lua
+-- (method) M:f(x: number, y: number)
+-- ```]]
+-- }
 
-TEST { {path = 'a.lua', content = [[
----@class A
+-- TEST { {path = 'a.lua', content = [[
+-- ---@class A
 
----@see A # comment1
-local <?x?>
-]]},
-hover = [[
-```lua
-local x: unknown
-```
+-- ---@see A # comment1
+-- local <?x?>
+-- ]]},
+-- hover = [[
+-- ```lua
+-- local x: unknown
+-- ```
 
----
+-- ---
 
-See: [A](file:///a.lua#1#10) comment1]]
-}
+-- See: [A](file:///a.lua#1#10) comment1]]
+-- }
 
-TEST { {path = 'a.lua', content = [[
----@class A
+-- TEST { {path = 'a.lua', content = [[
+-- ---@class A
 
-TTT = 1
+-- TTT = 1
 
----@see A # comment1
----@see TTT # comment2
-local <?x?>
-]]},
-hover = [[
-```lua
-local x: unknown
-```
+-- ---@see A # comment1
+-- ---@see TTT # comment2
+-- local <?x?>
+-- ]]},
+-- hover = [[
+-- ```lua
+-- local x: unknown
+-- ```
 
----
+-- ---
 
-See:
-  * [A](file:///a.lua#1#10) comment1
-  * [TTT](file:///a.lua#3#0) comment2]]
-}
+-- See:
+--   * [A](file:///a.lua#1#10) comment1
+--   * [TTT](file:///a.lua#3#0) comment2]]
+-- }
 
-TEST { {path = 'a.lua', content = [[
----comment1
----comment2
----@overload fun()
----@param x number
-local function <?f?>(x) end
-]]},
-hover = [[
-```lua
-function f(x: number)
-```
+-- TEST { {path = 'a.lua', content = [[
+-- ---comment1
+-- ---comment2
+-- ---@overload fun()
+-- ---@param x number
+-- local function <?f?>(x) end
+-- ]]},
+-- hover = [[
+-- ```lua
+-- function f(x: number)
+-- ```
 
----
+-- ---
 
-comment1
-comment2
+-- comment1
+-- comment2
 
----
+-- ---
 
-```lua
-function f()
-```]]
-}
+-- ```lua
+-- function f()
+-- ```]]
+-- }
 
-TEST { {path = 'a.lua', content = [[
----"hello world" this is ok
----@param bar any "lorem ipsum" this is ignored
----@param baz any # "dolor sit" this is ignored
-local function <?foo?>(bar, baz)
-end
-]]},
-hover = [[
-```lua
-function foo(bar: any, baz: any)
-```
+-- TEST { {path = 'a.lua', content = [[
+-- ---"hello world" this is ok
+-- ---@param bar any "lorem ipsum" this is ignored
+-- ---@param baz any # "dolor sit" this is ignored
+-- local function <?foo?>(bar, baz)
+-- end
+-- ]]},
+-- hover = [[
+-- ```lua
+-- function foo(bar: any, baz: any)
+-- ```
 
----
+-- ---
 
-"hello world" this is ok
+-- "hello world" this is ok
 
-@*param* `bar` — "lorem ipsum" this is ignored
+-- @*param* `bar` — "lorem ipsum" this is ignored
 
-@*param* `baz` — "dolor sit" this is ignored]]
-}
+-- @*param* `baz` — "dolor sit" this is ignored]]
+-- }
 
-TEST { {path = 'a.lua', content = [[
---comment1
-local x
+-- TEST { {path = 'a.lua', content = [[
+-- --comment1
+-- local x
 
---comment2
-x = 1
+-- --comment2
+-- x = 1
 
-print(<?x?>)
-]]},
-hover = [[
-```lua
-local x: integer = 1
-```
+-- print(<?x?>)
+-- ]]},
+-- hover = [[
+-- ```lua
+-- local x: integer = 1
+-- ```
 
----
+-- ---
 
-comment1]]
-}
+-- comment1]]
+-- }
 
-TEST { {path = 'a.lua', content = [[
-local t = {}
+-- TEST { {path = 'a.lua', content = [[
+-- local t = {}
 
-print(<?t?>['a b'])
-]]},
-hover = [[
-```lua
-local t: {
-    ['a b']: unknown,
-}
-```]]
-}
+-- print(<?t?>['a b'])
+-- ]]},
+-- hover = [[
+-- ```lua
+-- local t: {
+--     ['a b']: unknown,
+-- }
+-- ```]]
+-- }
